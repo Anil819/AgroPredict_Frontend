@@ -73,7 +73,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-1">Our Location</h3>
-                    <p className="text-gray-600 dark:text-gray-400">India, Madhya Pradesh</p>
+                    <p className="text-gray-600 dark:text-gray-400">Indore, Madhya Pradesh India</p>
                     <p className="text-gray-500 dark:text-gray-500 text-sm mt-1">Global operations managed from our MP headquarters.</p>
                   </div>
                 </div>
@@ -85,7 +85,7 @@ const Contact = () => {
                   <div>
                     <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-1">Email Us</h3>
                     <a href="mailto:support@agropredict.ai" className="text-primary-600 font-medium hover:underline">
-                      support@agropredict.ai
+anillohar2325@gmail.com
                     </a>
                   </div>
                 </div>
@@ -96,7 +96,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-1">Call Us</h3>
-                    <p className="text-gray-600 dark:text-gray-400 font-medium">+91 XXXXX XXXXX</p>
+                    <p className="text-gray-600 dark:text-gray-400 font-medium">+91 7049903506</p>
                     <p className="text-gray-500 dark:text-gray-500 text-sm mt-1">Mon-Fri from 9am to 6pm IST.</p>
                   </div>
                 </div>
