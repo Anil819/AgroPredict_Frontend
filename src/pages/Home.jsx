@@ -332,7 +332,7 @@ const Home = () => {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500 dark:text-gray-400">Kisan Helpline</p>
-                    <p className="font-semibold">+91 1800-123-4567</p>
+                    <p className="font-semibold">+91 70499-03506</p>
                   </div>
                 </div>
 
@@ -342,7 +342,7 @@ const Home = () => {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500 dark:text-gray-400">Email Support</p>
-                    <p className="font-semibold">support@agropredict.in</p>
+                    <p className="font-semibold">anillohar2325@gmail.com</p>
                   </div>
                 </div>
 
