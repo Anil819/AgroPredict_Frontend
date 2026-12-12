@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Sprout, Calendar, CloudRain, Thermometer, Droplets, MapPin, TrendingUp, HelpCircle, Wind } from 'lucide-react';
+import { Sprout, Calendar, CloudRain, Thermometer, Droplets, MapPin, TrendingUp, HelpCircle, Wind, ShieldAlert } from 'lucide-react';
 import { cropsList, indianStates, seasonsList, yieldPredictionResult } from '@/utils/mockData';
 import { reportsAPI, weatherAPI, mlAPI } from '@/services/api';
+import { useSystem } from '@/context/SystemContext';
 
 export default function YieldPrediction() {
+  const { isModelEnabled } = useSystem();
+  const isEnabled = isModelEnabled('yield_pred');
   const [formData, setFormData] = useState({
     crop: '', area: '', state: '', district: '', season: '',
     rainfall: '', temperature: '', fertilizer: '', irrigation: ''
@@ -43,6 +46,10 @@ export default function YieldPrediction() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!isEnabled) {
+      alert("This AI model is currently disabled by administrator maintenance.");
+      return;
+    }
     setIsPredicting(true);
     try {
       const response = await mlAPI.predictYield({
@@ -71,6 +78,12 @@ export default function YieldPrediction() {
       <div>
         <h1 className="page-header">Predict Your Crop Yield</h1>
         <p className="page-subtitle">Estimate expected yield based on your farm conditions.</p>
+        {!isEnabled && (
+          <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded-2xl flex items-center gap-2.5 text-amber-800 dark:text-amber-200 text-sm font-semibold shadow-sm">
+            <ShieldAlert size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>⚠️ Model Temporarily Offline: The Crop Yield Prediction service has been placed in maintenance by the administrator.</span>
+          </div>
+        )}
       </div>
 
       <div className="grid lg:grid-cols-12 gap-8">
@@ -149,11 +162,16 @@ export default function YieldPrediction() {
               </div>
             </div>
             
-            <button type="submit" className="btn-primary w-full py-3 flex items-center justify-center space-x-2" disabled={isPredicting}>
+            <button type="submit" className={`btn-primary w-full py-3 flex items-center justify-center space-x-2 ${(!isEnabled || isPredicting) ? 'opacity-50 cursor-not-allowed' : ''}`} disabled={!isEnabled || isPredicting}>
               {isPredicting ? (
                 <>
                   <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
                   <span>Calculating...</span>
+                </>
+              ) : !isEnabled ? (
+                <>
+                  <ShieldAlert className="w-5 h-5" />
+                  <span>Model Offline (Disabled by Admin)</span>
                 </>
               ) : (
                 <>

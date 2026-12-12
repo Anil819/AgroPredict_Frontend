@@ -3,6 +3,19 @@ import { authAPI, profileAPI } from '@/services/api'
 
 const AuthContext = createContext()
 
+const getTokenExpiration = (token) => {
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return null
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const decoded = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))
+    const expiration = JSON.parse(decoded).exp
+    return Number.isFinite(expiration) ? expiration * 1000 : null
+  } catch {
+    return null
+  }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     const saved = localStorage.getItem('agropredict-user')
@@ -32,10 +45,12 @@ export function AuthProvider({ children }) {
     checkAuth()
   }, [])
 
-  const login = async (email, password) => {
+  const login = async (email, password, role = null) => {
     setLoading(true)
     try {
-      const res = await authAPI.login({ email, password })
+      const payload = { email, password }
+      if (role) payload.role = role
+      const res = await authAPI.login(payload)
       const { access_token, user: userData } = res.data
       localStorage.setItem('agropredict-token', access_token)
       localStorage.setItem('agropredict-user', JSON.stringify(userData))
@@ -82,6 +97,32 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('agropredict-token')
     localStorage.removeItem('agropredict-user')
   }
+
+  useEffect(() => {
+    if (!user) return
+
+    const token = localStorage.getItem('agropredict-token')
+    const expiresAt = token ? getTokenExpiration(token) : null
+    const clearSession = () => {
+      localStorage.removeItem('agropredict-token')
+      localStorage.removeItem('agropredict-user')
+      setUser(null)
+    }
+
+    if (!expiresAt) {
+      clearSession()
+      return
+    }
+
+    const remainingTime = expiresAt - Date.now()
+    if (remainingTime <= 0) {
+      clearSession()
+      return
+    }
+
+    const timeoutId = window.setTimeout(clearSession, remainingTime)
+    return () => window.clearTimeout(timeoutId)
+  }, [user])
 
   const updateProfile = async (updates) => {
     setLoading(true)

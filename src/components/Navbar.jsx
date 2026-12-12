@@ -13,10 +13,10 @@ const Navbar = () => {
 
   const navLinks = [
     { name: 'Home', path: '/' },
+    { name: 'Features', path: '/features' },
     { name: 'Products', path: '/products' },
     { name: 'Services', path: '/services' },
     { name: 'About Us', path: '/about' },
-    { name: 'How It Works', path: '/about#how-it-works' },
     { name: 'Contact', path: '/contact' },
   ];
 

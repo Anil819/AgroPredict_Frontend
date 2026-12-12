@@ -4,10 +4,12 @@ import { Camera, MapPin, User, Mail, Phone, CheckCircle, AlertCircle } from 'luc
 import { useAuth } from '@/context/AuthContext';
 import { NavLink } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
+import { usePermissions } from '@/hooks/usePermissions';
 
 export default function Profile() {
   const { user, updateProfile } = useAuth();
   const { lang, setLang, t } = useLanguage();
+  const { roleMeta } = usePermissions();
   const [formData, setFormData] = useState({
     name: user?.name || user?.fullName || '',
     email: user?.email || '',
@@ -138,6 +140,9 @@ export default function Profile() {
               <p className="text-surface-500 dark:text-surface-400 flex items-center justify-center md:justify-start gap-1 mt-1">
                 <MapPin className="w-4 h-4" /> {formData.village}, {formData.district}
               </p>
+              <span className={`inline-flex items-center gap-1.5 mt-2 px-3 py-0.5 rounded-full text-xs font-bold ${roleMeta.color}`}>
+                {roleMeta.icon} {roleMeta.label} Account
+              </span>
               <div className="mt-3 flex items-center gap-3">
                 <label htmlFor="profile-photo-action" className="text-sm font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 cursor-pointer">
                   {isPhotoSaving ? 'Saving...' : 'Edit Photo'}

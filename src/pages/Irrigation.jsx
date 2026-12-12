@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Droplets, Thermometer, CloudRain, Clock, AlertTriangle } from 'lucide-react';
+import { Droplets, Thermometer, CloudRain, Clock, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { cropsList, soilTypes } from '@/utils/mockData';
 import { mlAPI, reportsAPI } from '@/services/api';
+import { useSystem } from '@/context/SystemContext';
 
 export default function Irrigation() {
+  const { isModelEnabled } = useSystem();
+  const isEnabled = isModelEnabled('irrigation');
   const [formData, setFormData] = useState({
     crop: '', moisture: '', temp: '', humidity: '', rain: '', soil: ''
   });
@@ -22,6 +25,10 @@ export default function Irrigation() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!isEnabled) {
+      setError('This AI model is currently disabled by administrator maintenance.');
+      return;
+    }
     setIsCalculating(true);
     setError('');
     try {
@@ -42,6 +49,12 @@ export default function Irrigation() {
       <div>
         <h1 className="page-header">Smart Irrigation Advisor</h1>
         <p className="page-subtitle">Get data-driven irrigation recommendations based on soil moisture and weather.</p>
+        {!isEnabled && (
+          <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded-2xl flex items-center gap-2.5 text-amber-800 dark:text-amber-200 text-sm font-semibold shadow-sm">
+            <ShieldAlert size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>⚠️ Model Temporarily Offline: The Irrigation Recommendation service has been placed in maintenance by the administrator.</span>
+          </div>
+        )}
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
@@ -92,11 +105,16 @@ export default function Irrigation() {
               </div>
             </div>
 
-            <button type="submit" className="btn-primary w-full py-3 mt-2 flex justify-center items-center space-x-2" disabled={isCalculating}>
+            <button type="submit" className={`btn-primary w-full py-3 mt-2 flex justify-center items-center space-x-2 ${(!isEnabled || isCalculating) ? 'opacity-50 cursor-not-allowed' : ''}`} disabled={!isEnabled || isCalculating}>
               {isCalculating ? (
                 <>
                   <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
                   <span>Analyzing...</span>
+                </>
+              ) : !isEnabled ? (
+                <>
+                  <ShieldAlert className="w-5 h-5" />
+                  <span>Model Offline (Disabled by Admin)</span>
                 </>
               ) : (
                 <>

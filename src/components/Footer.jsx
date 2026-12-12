@@ -23,10 +23,10 @@ const Footer = () => {
         <div>
           <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Company</h4>
           <ul className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+            <li><Link to="/features" className="hover:text-primary-600 transition-colors">Features</Link></li>
             <li><Link to="/about" className="hover:text-primary-600 transition-colors">About Us</Link></li>
             <li><Link to="/services" className="hover:text-primary-600 transition-colors">Services</Link></li>
             <li><Link to="/contact" className="hover:text-primary-600 transition-colors">Contact</Link></li>
-            <li><Link to="/about#how-it-works" className="hover:text-primary-600 transition-colors">How It Works</Link></li>
           </ul>
         </div>
         <div>
@@ -41,10 +41,10 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto pt-8 border-t border-gray-100 dark:border-dark-border flex flex-col md:flex-row items-center justify-between gap-4">
         <p className="text-sm text-gray-500 dark:text-gray-500">© 2026 AgroPredict AI. All rights reserved.</p>
         <div className="flex items-center gap-4 text-gray-400">
-          <a href="#" className="hover:text-primary-600 transition-colors"><Twitter size={20} /></a>
-          <a href="#" className="hover:text-primary-600 transition-colors"><Facebook size={20} /></a>
-          <a href="#" className="hover:text-primary-600 transition-colors"><Instagram size={20} /></a>
-          <a href="#" className="hover:text-primary-600 transition-colors"><Linkedin size={20} /></a>
+          <a href="https://twitter.com/agropredict_ai" target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="hover:text-primary-600 transition-colors"><Twitter size={20} /></a>
+          <a href="https://facebook.com/agropredict.ai" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:text-primary-600 transition-colors"><Facebook size={20} /></a>
+          <a href="https://instagram.com/agropredict_ai" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-primary-600 transition-colors"><Instagram size={20} /></a>
+          <a href="https://linkedin.com/company/agropredict-ai" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-primary-600 transition-colors"><Linkedin size={20} /></a>
         </div>
       </div>
     </footer>

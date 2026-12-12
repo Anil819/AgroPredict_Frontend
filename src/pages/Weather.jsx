@@ -27,7 +27,7 @@ export default function Weather() {
   const [forecast, setForecast] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [city, setCity] = useState('Indore');
+  const [city, setCity] = useState({ city: 'Indore', label: 'Indore' });
   const [placeQuery, setPlaceQuery] = useState('Indore');
   const [places, setPlaces] = useState([]);
 
@@ -56,7 +56,7 @@ export default function Weather() {
   }, [city]);
 
   useEffect(() => {
-    if (placeQuery.trim().length < 2 || placeQuery.trim() === city) {
+    if (placeQuery.trim().length < 2 || placeQuery.trim() === city.label) {
       setPlaces([]);
       return undefined;
     }
@@ -88,7 +88,7 @@ export default function Weather() {
           {places.length > 0 && (
             <div className="absolute z-20 top-12 left-0 right-0 rounded-xl border border-surface-200 dark:border-dark-border bg-white dark:bg-dark-surface shadow-xl p-2 max-h-64 overflow-y-auto">
               {places.map((place) => (
-                <button key={`${place.latitude}-${place.longitude}`} type="button" onClick={() => { setCity(place.label); setPlaceQuery(place.label); setPlaces([]); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-primary-50 dark:hover:bg-dark-bg">
+                <button key={`${place.latitude}-${place.longitude}`} type="button" onClick={() => { setCity({ city: place.name, label: place.label, country: place.country, latitude: place.latitude, longitude: place.longitude }); setPlaceQuery(place.label); setPlaces([]); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-primary-50 dark:hover:bg-dark-bg">
                   <span className="block text-sm font-medium text-surface-900 dark:text-white">{place.name}</span>
                   <span className="block text-xs text-surface-500 dark:text-surface-400">{place.label}</span>
                 </button>

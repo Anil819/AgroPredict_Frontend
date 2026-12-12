@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Check, ChevronRight, TestTube, Thermometer, Droplets, MapPin } from 'lucide-react';
+import { Sparkles, Check, ChevronRight, TestTube, Thermometer, Droplets, MapPin, ShieldAlert } from 'lucide-react';
 import { mlAPI, reportsAPI } from '@/services/api';
+import { useSystem } from '@/context/SystemContext';
 
 export default function CropPrediction() {
+  const { isModelEnabled } = useSystem();
+  const isEnabled = isModelEnabled('crop_rec');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -22,6 +25,10 @@ export default function CropPrediction() {
 
   const handlePredict = async (e) => {
     e.preventDefault();
+    if (!isEnabled) {
+      setError('This AI model is currently disabled by administrator maintenance.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
@@ -47,6 +54,13 @@ export default function CropPrediction() {
       <div className="text-center max-w-2xl mx-auto">
         <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Find The Right Crop For Your Land</h1>
         <p className="text-slate-500 dark:text-slate-400 text-lg">Enter your soil and climate parameters to get the best crop recommendation backed by AI intelligence.</p>
+        
+        {!isEnabled && (
+          <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded-2xl flex items-center justify-center gap-2.5 text-amber-800 dark:text-amber-200 text-sm font-semibold shadow-sm">
+            <ShieldAlert size={18} className="text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>⚠️ Model Temporarily Offline: The Crop Recommendation service has been placed in maintenance by the administrator.</span>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">

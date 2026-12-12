@@ -1,36 +1,63 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { IMAGES } from '@/utils/mockData';
+import { ROLES } from '@/utils/roles';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [selectedRole, setSelectedRole] = useState(ROLES.FARMER);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('deactivated')) {
+      setErrorMsg('⚠️ Your account has been deactivated by administration. Please contact support.');
+    }
   }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
     try {
-      if(login) {
-        await login(email, password);
+      if (login) {
+        const loggedUser = await login(email, password, selectedRole);
+        const userAccountType = loggedUser?.accountType || (loggedUser?.role === 'admin' ? 'Admin' : 'Farmer');
+        
+        // Strict role validation
+        if (selectedRole === ROLES.ADMIN) {
+          if (userAccountType !== 'Admin' && loggedUser?.role !== 'admin') {
+            setErrorMsg('Access Denied: This account is registered as Farmer. Please select Farmer above to sign in.');
+            setLoading(false);
+            return;
+          }
+          navigate('/admin');
+        } else {
+          // Farmer login
+          if (userAccountType === 'Admin' || loggedUser?.role === 'admin') {
+            navigate('/admin');
+          } else {
+            navigate('/dashboard');
+          }
+        }
       }
-      navigate('/dashboard');
     } catch (error) {
-      console.error(error);
+      setErrorMsg(error.message || 'Invalid email or password. Please try again.');
     } finally {
       setLoading(false);
     }
   };
+
+  const isAdminSelected = selectedRole === ROLES.ADMIN;
 
   return (
     <div className="min-h-screen flex overflow-hidden bg-surface-50 dark:bg-dark-bg">
@@ -58,12 +85,72 @@ export default function Login() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md bg-white dark:bg-dark-card rounded-2xl p-8 shadow-card border border-surface-100 dark:border-dark-border"
         >
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Welcome Back</h2>
-            <p className="text-slate-500 dark:text-slate-400">Sign in to your farming intelligence dashboard.</p>
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">
+              {isAdminSelected ? '🛡️ Admin Sign In' : '🌾 Farmer Sign In'}
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm">
+              {isAdminSelected 
+                ? 'Sign in to the system administration control center.'
+                : 'Sign in to your farming intelligence dashboard.'}
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          {/* ── ROLE SELECTION TABS ── */}
+          <div className="mb-6">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Select Your Role
+            </label>
+            <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 dark:bg-dark-surface rounded-xl border border-slate-200/60 dark:border-dark-border">
+              <button
+                type="button"
+                onClick={() => { setSelectedRole(ROLES.FARMER); setErrorMsg(null); }}
+                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold transition-all ${
+                  !isAdminSelected
+                    ? 'bg-white dark:bg-dark-card text-primary-700 dark:text-primary-400 shadow-sm border border-slate-200/60 dark:border-dark-border'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="text-lg">🌾</span>
+                <span>Farmer</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { setSelectedRole(ROLES.ADMIN); setErrorMsg(null); }}
+                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold transition-all ${
+                  isAdminSelected
+                    ? 'bg-red-600 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="text-lg">🛡️</span>
+                <span>Admin</span>
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-400 mt-1.5 text-center">
+              {isAdminSelected
+                ? '🔒 Administrator access only — Manage users, models, media & settings'
+                : '🌾 Farmer access — Crops, soil, disease diagnosis, weather & yield'}
+            </p>
+          </div>
+
+          {/* Error Message */}
+          <AnimatePresence>
+            {errorMsg && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                className="mb-5 p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs flex items-start gap-2"
+              >
+                <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
@@ -73,7 +160,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email Address"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-dark-border bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-600 transition-shadow"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-dark-border bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-600 transition-shadow text-sm"
                 />
               </div>
             </div>
@@ -87,7 +174,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-lg border border-slate-200 dark:border-dark-border bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-600 transition-shadow"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-lg border border-slate-200 dark:border-dark-border bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-600 transition-shadow text-sm"
                 />
                 <button
                   type="button"
@@ -99,7 +186,7 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center justify-between text-xs">
               <label className="flex items-center text-slate-600 dark:text-slate-400 cursor-pointer">
                 <input type="checkbox" className="mr-2 rounded border-slate-300 text-primary-600 focus:ring-primary-600" />
                 Remember me
@@ -110,9 +197,15 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center disabled:opacity-70"
+              className={`w-full font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-70 text-white shadow-sm ${
+                isAdminSelected
+                  ? 'bg-red-600 hover:bg-red-700'
+                  : 'bg-primary-600 hover:bg-primary-700'
+              }`}
             >
-              {loading ? 'Logging in...' : 'Login'}
+              {loading 
+                ? 'Authenticating...' 
+                : (isAdminSelected ? '🛡️ Login as Administrator' : '🌾 Login as Farmer')}
             </button>
 
             <div className="relative flex items-center py-2">

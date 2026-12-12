@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
@@ -10,15 +10,34 @@ import {
   Bot, 
   Database, 
   Brain, 
-  Activity 
+  Activity,
+  Phone,
+  Mail,
+  MapPin,
+  Instagram,
+  Twitter,
+  Facebook,
+  Linkedin,
+  Youtube
 } from 'lucide-react';
 import { IMAGES, videosData } from '@/utils/mockData';
 import { useCountUp } from '@/hooks/useCountUp';
 import VideoCard from '@/components/VideoCard';
+import { mediaAPI } from '@/services/api';
 
 const Home = () => {
+  const [liveVideos, setLiveVideos] = useState(videosData);
+
   useEffect(() => {
     window.scrollTo(0, 0);
+    mediaAPI.getVideos()
+      .then(res => {
+        const list = res?.data?.videos || (Array.isArray(res?.data) ? res.data : null);
+        if (list && list.length > 0) {
+          setLiveVideos(list);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const farmersCount = useCountUp(10000, 2000).count;
@@ -218,7 +237,7 @@ const Home = () => {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {videosData.slice(0, 4).map((video, index) => (
+            {liveVideos.slice(0, 4).map((video, index) => (
               <motion.div
                 key={video.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -229,6 +248,180 @@ const Home = () => {
                 <VideoCard video={video} />
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Indian Agriculture Showcase Section */}
+      <section className="section-padding bg-white dark:bg-dark-surface border-t border-surface-100 dark:border-dark-border">
+        <div className="max-w-7xl mx-auto">
+          <motion.div className="text-center mb-14" {...fadeIn}>
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-sm font-semibold mb-3">
+              <Sprout size={16} /> Built for Indian Farmers
+            </span>
+            <h2 className="page-header">Empowering Indian Agriculture</h2>
+            <p className="page-subtitle mx-auto">
+              From Punjab wheat fields to Maharashtra cotton and Kerala paddy farms, AgroPredict AI brings precision farming to every Indian village.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                img: IMAGES.farmer,
+                title: 'Kisan First Approach',
+                desc: 'Simple, multilingual AI tools designed for Indian farmers.'
+              },
+              {
+                img: IMAGES.rice,
+                title: 'Paddy & Kharif Crops',
+                desc: 'Smart monsoon & kharif crop planning across states.'
+              },
+              {
+                img: IMAGES.wheat,
+                title: 'Rabi & Wheat Harvest',
+                desc: 'Data-backed yield and mandi price predictions.'
+              },
+              {
+                img: IMAGES.irrigation,
+                title: 'Precision Irrigation',
+                desc: 'Water-saving schedules tailored to Indian soil types.'
+              }
+            ].map((item, idx) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: idx * 0.1 }}
+                className="group rounded-2xl overflow-hidden bg-surface-50 dark:bg-dark-card border border-surface-100 dark:border-dark-border shadow-card"
+              >
+                <div className="h-52 overflow-hidden">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="p-5">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">{item.title}</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{item.desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Details & Social Links Section */}
+      <section className="section-padding bg-primary-50/70 dark:bg-dark-bg border-t border-primary-100 dark:border-dark-border">
+        <div className="max-w-7xl mx-auto">
+          <div className="bg-white dark:bg-dark-card rounded-3xl p-8 md:p-12 shadow-card border border-surface-100 dark:border-dark-border grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">
+                Connect With AgroPredict AI
+              </h2>
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                Have questions about crop predictions, soil testing, or farmer onboarding? Reach out to our team or follow us on social media.
+              </p>
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
+                  <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 text-primary-600 flex items-center justify-center shrink-0">
+                    <Phone size={18} />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Kisan Helpline</p>
+                    <p className="font-semibold">+91 1800-123-4567</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
+                  <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 text-primary-600 flex items-center justify-center shrink-0">
+                    <Mail size={18} />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Email Support</p>
+                    <p className="font-semibold">support@agropredict.in</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
+                  <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 text-primary-600 flex items-center justify-center shrink-0">
+                    <MapPin size={18} />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Head Office</p>
+                    <p className="font-semibold">Krishi Tech Park, Indore, Madhya Pradesh, India</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-start lg:items-end justify-between gap-6">
+              <div className="w-full lg:w-auto bg-surface-50 dark:bg-dark-surface p-6 rounded-2xl border border-surface-100 dark:border-dark-border">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Follow Us on Social Media</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-5">
+                  Daily farming tips, weather alerts, and success stories from Indian farmers.
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href="https://instagram.com/agropredict_ai"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-50 dark:bg-pink-900/20 text-pink-600 dark:text-pink-400 hover:bg-pink-100 transition-colors font-medium text-sm"
+                  >
+                    <Instagram size={18} /> Instagram
+                  </a>
+                  <a
+                    href="https://youtube.com/@agropredict_ai"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YouTube"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 transition-colors font-medium text-sm"
+                  >
+                    <Youtube size={18} /> YouTube
+                  </a>
+                  <a
+                    href="https://facebook.com/agropredict.ai"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 hover:bg-blue-100 transition-colors font-medium text-sm"
+                  >
+                    <Facebook size={18} /> Facebook
+                  </a>
+                  <a
+                    href="https://twitter.com/agropredict_ai"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Twitter"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-900/20 text-sky-600 dark:text-sky-400 hover:bg-sky-100 transition-colors font-medium text-sm"
+                  >
+                    <Twitter size={18} /> Twitter
+                  </a>
+                  <a
+                    href="https://linkedin.com/company/agropredict-ai"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors font-medium text-sm"
+                  >
+                    <Linkedin size={18} /> LinkedIn
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <Link to="/features" className="btn-secondary px-6 py-3">
+                  Explore Features
+                </Link>
+                <Link to="/contact" className="btn-primary px-6 py-3">
+                  Contact Us
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>

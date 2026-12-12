@@ -1,15 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Bell, Lock, Mail, Moon, Sun, Globe, CheckCircle, AlertCircle } from 'lucide-react';
+import { Bell, Lock, Mail, Moon, Sun, Globe, CheckCircle, AlertCircle, ShieldCheck, Save } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { notificationSettings } from '@/utils/mockData';
 import { profileAPI } from '@/services/api';
+import RoleGate from '@/components/RoleGate';
 
 export default function Settings() {
   const { isDarkMode, toggleTheme } = useTheme();
   const { user } = useAuth();
-  const [notifications, setNotifications] = useState(notificationSettings);
+  // normalise: mockData uses 'key' not 'id', so map it
+  const [notifications, setNotifications] = useState(
+    notificationSettings.map(n => ({ ...n, id: n.id ?? n.key }))
+  );
 
   const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [passStatus, setPassStatus] = useState({ type: '', message: '' });
@@ -152,6 +156,22 @@ export default function Settings() {
             </form>
           </div>
         </div>
+
+        {/* Admin-only quick-access block */}
+        <RoleGate feature="ADMIN_PANEL">
+          <div className="card p-6 border-2 border-red-200 dark:border-red-800">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-red-500" /> Admin Controls
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+              You have administrator access. Manage users, videos, photos and system settings from the Admin Panel.
+            </p>
+            <a href="/admin" className="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors">
+              <ShieldCheck size={15} /> Open Admin Panel
+            </a>
+          </div>
+        </RoleGate>
+
       </div>
     </motion.div>
   );

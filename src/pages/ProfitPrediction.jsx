@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { IndianRupee, TrendingUp, Wallet, ArrowRight } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -6,9 +7,16 @@ import { cropsList } from '@/utils/mockData';
 import { profitAPI, reportsAPI } from '@/services/api';
 
 export default function ProfitPrediction() {
+  const [searchParams] = useSearchParams();
   const [formData, setFormData] = useState({
-    crop: '', area: '', yield: '', price: '', 
-    fertilizer: '', labor: '', irrigation: '', other: ''
+    crop: searchParams.get('crop') || '',
+    area: '',
+    yield: '',
+    price: '',
+    fertilizer: searchParams.get('fertilizer') || '',
+    labor: searchParams.get('labor') || '',
+    irrigation: searchParams.get('irrigation') || '',
+    other: searchParams.get('other') || '',
   });
   const [isCalculating, setIsCalculating] = useState(false);
   const [result, setResult] = useState(null);
