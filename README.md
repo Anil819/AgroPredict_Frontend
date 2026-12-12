@@ -1,1 +1,0 @@
-"# AgroPredict_frontend" 
